@@ -8,6 +8,10 @@ import org.etudiantsci.adapters.responses.Reponses;
 import org.etudiantsci.domain.models.audit.ActionAudit;
 import org.etudiantsci.domain.models.audit.FiltreJournal;
 import org.etudiantsci.domain.models.commun.Pagination;
+import org.etudiantsci.domain.models.cotisations.StatutPaiement;
+import org.etudiantsci.domain.models.cotisations.StatutSituation;
+import org.etudiantsci.domain.models.cotisations.TypeCotisation;
+import org.etudiantsci.domain.models.cotisations.TypeMoyen;
 import org.etudiantsci.domain.models.membres.StatutAdhesion;
 import org.etudiantsci.domain.models.securite.ContexteBureau;
 import org.etudiantsci.domain.models.securite.Permission;
@@ -45,7 +49,10 @@ public class AdminBureauController {
     }
 
     public record ReferentielsAdminR(List<RoleR> roles, List<Reponses.CodeLibelle> statuts,
-                                     List<Reponses.CodeLibelle> actions) {
+                                     List<Reponses.CodeLibelle> actions, List<Reponses.CodeLibelle> moyens,
+                                     List<Reponses.CodeLibelle> typesCotisation,
+                                     List<Reponses.CodeLibelle> statutsSituation,
+                                     List<Reponses.CodeLibelle> statutsPaiement) {
     }
 
     @GetMapping("/referentiels")
@@ -56,7 +63,11 @@ public class AdminBureauController {
                 Arrays.stream(RoleBureau.values())
                         .map(r -> new RoleR(r.name(), r.getLibelle(), r.getPermissions().stream().sorted().toList())).toList(),
                 Arrays.stream(StatutAdhesion.values()).map(s -> new Reponses.CodeLibelle(s.name(), s.getLibelle())).toList(),
-                Arrays.stream(ActionAudit.values()).map(a -> new Reponses.CodeLibelle(a.name(), a.getLibelle())).toList());
+                Arrays.stream(ActionAudit.values()).map(a -> new Reponses.CodeLibelle(a.name(), a.getLibelle())).toList(),
+                Arrays.stream(TypeMoyen.values()).map(m -> new Reponses.CodeLibelle(m.name(), m.getLibelle())).toList(),
+                Arrays.stream(TypeCotisation.values()).map(t -> new Reponses.CodeLibelle(t.name(), t.getLibelle())).toList(),
+                Arrays.stream(StatutSituation.values()).map(s -> new Reponses.CodeLibelle(s.name(), s.getLibelle())).toList(),
+                Arrays.stream(StatutPaiement.values()).map(s -> new Reponses.CodeLibelle(s.name(), s.getLibelle())).toList());
     }
 
     @GetMapping("/bureau")

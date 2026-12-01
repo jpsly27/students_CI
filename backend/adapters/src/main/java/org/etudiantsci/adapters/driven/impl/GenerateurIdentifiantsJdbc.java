@@ -25,7 +25,9 @@ public class GenerateurIdentifiantsJdbc implements GenerateurIdentifiants {
             TypeIdentifiant.ETABLISSEMENT, "etablissement",
             TypeIdentifiant.JETON_REINITIALISATION, "jeton_reinitialisation",
             TypeIdentifiant.CODE_CONNEXION, "code_connexion",
-            TypeIdentifiant.JOURNAL_AUDIT, "journal_audit"));
+            TypeIdentifiant.JOURNAL_AUDIT, "journal_audit",
+            TypeIdentifiant.COTISATION, "cotisation",
+            TypeIdentifiant.PAIEMENT, "paiement"));
 
     private final JdbcTemplate jdbc;
     private final SecureRandom aleatoire = new SecureRandom();

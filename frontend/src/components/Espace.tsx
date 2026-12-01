@@ -93,17 +93,17 @@ export function Espace({
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
 
+      {/* Au-delà de 5 entrées, la barre défile horizontalement plutôt que d'écraser les libellés. */}
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-10 grid border-t border-ligne bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${navigation.length}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-10 flex overflow-x-auto border-t border-ligne bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {navigation.map((e) => (
           <Link
             key={e.href}
             href={e.href}
             aria-current={actif(e) ? "page" : undefined}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`flex min-h-14 min-w-[72px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap px-1 text-[11px] font-semibold ${
               actif(e) ? "text-primaire" : "text-encre-douce"
             }`}
           >

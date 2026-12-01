@@ -3,6 +3,9 @@ package org.etudiantsci.adapters.driven.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.etudiantsci.adapters.config.ProprietesApplication;
+import org.etudiantsci.domain.models.cotisations.Cotisation;
+import org.etudiantsci.domain.models.cotisations.Cumul;
+import org.etudiantsci.domain.models.cotisations.Paiement;
 import org.etudiantsci.domain.models.membres.Etudiant;
 import org.etudiantsci.domain.models.securite.Compte;
 import org.etudiantsci.domain.ports.driven.NotificationsCompte;
@@ -75,6 +78,29 @@ public class NotificationsEmail implements NotificationsCompte {
                 "Bonjour " + etudiant.getPrenoms() + ",\n\n"
                         + "Votre demande d'adhésion n'a pas été retenue.\nMotif : " + etudiant.getMotifRefus() + "\n\n"
                         + "Pour toute question, répondez au bureau de l'association.\n\n" + signature());
+    }
+
+    @Override
+    public void paiementValide(Compte compte, Cotisation cotisation, Paiement paiement, long reste) {
+        envoyer(compte.getEmail(), "Paiement validé : " + cotisation.getLibelle(),
+                "Bonjour " + compte.getNom() + ",\n\n"
+                        + "Votre paiement de " + Cumul.montant(paiement.getMontant()) + " pour « " + cotisation.getLibelle()
+                        + " » est validé.\n\n"
+                        + "Reçu n° " + paiement.getNumeroRecu() + "\n"
+                        + "Moyen : " + paiement.getMoyen().getLibelle() + " · transaction " + paiement.getReference() + "\n"
+                        + (reste > 0 ? "Reste à payer : " + Cumul.montant(reste) + "\n" : "Cette cotisation est soldée.\n")
+                        + "\nVos cotisations : " + app.urlPublique() + "/espace/cotisations\n\n" + signature());
+    }
+
+    @Override
+    public void paiementRejete(Compte compte, Cotisation cotisation, Paiement paiement) {
+        envoyer(compte.getEmail(), "Paiement non validé : " + cotisation.getLibelle(),
+                "Bonjour " + compte.getNom() + ",\n\n"
+                        + "Le trésorier n'a pas pu valider votre déclaration de " + Cumul.montant(paiement.getMontant())
+                        + " (transaction " + paiement.getReference() + ") pour « " + cotisation.getLibelle() + " ».\n"
+                        + "Motif : " + paiement.getMotifRejet() + "\n\n"
+                        + "Vous pouvez déclarer à nouveau votre paiement avec le bon identifiant de transaction : "
+                        + app.urlPublique() + "/espace/cotisations/" + cotisation.getId() + "\n\n" + signature());
     }
 
     private void journaliser(String quoi, Compte compte, String valeur) {

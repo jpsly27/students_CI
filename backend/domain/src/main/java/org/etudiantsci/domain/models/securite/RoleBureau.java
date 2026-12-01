@@ -12,9 +12,10 @@ import static org.etudiantsci.domain.models.securite.Permission.*;
 public enum RoleBureau {
 
     PRESIDENT("Président", EnumSet.allOf(Permission.class)),
-    TRESORIER("Trésorier", EnumSet.of(CONSULTER_ETUDIANTS)),
-    SECRETARIAT("Secrétariat / communication", EnumSet.of(CONSULTER_ETUDIANTS, VALIDER_INSCRIPTIONS, MODIFIER_ETUDIANTS)),
-    MEMBRE("Membre du bureau", EnumSet.of(CONSULTER_ETUDIANTS));
+    TRESORIER("Trésorier", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS, GERER_COTISATIONS, VALIDER_PAIEMENTS)),
+    SECRETARIAT("Secrétariat / communication", EnumSet.of(CONSULTER_ETUDIANTS, VALIDER_INSCRIPTIONS, MODIFIER_ETUDIANTS,
+            CONSULTER_COTISATIONS)),
+    MEMBRE("Membre du bureau", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS));
 
     private final String libelle;
     private final Set<Permission> permissions;

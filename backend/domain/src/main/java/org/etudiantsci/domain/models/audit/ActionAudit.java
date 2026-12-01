@@ -22,7 +22,14 @@ public enum ActionAudit {
     COMPTE_REACTIVE("Compte réactivé"),
     ROLE_BUREAU_ATTRIBUE("Rôle au bureau attribué"),
     ROLE_BUREAU_RETIRE("Rôle au bureau retiré"),
-    ADMINISTRATEUR_CREE("Compte d'administration créé");
+    ADMINISTRATEUR_CREE("Compte d'administration créé"),
+    COTISATION_CREEE("Cotisation créée"),
+    COTISATION_MODIFIEE("Cotisation modifiée"),
+    COTISATION_CLOTUREE("Cotisation clôturée"),
+    COTISATION_ROUVERTE("Cotisation rouverte"),
+    PAIEMENT_DECLARE("Paiement déclaré"),
+    PAIEMENT_VALIDE("Paiement validé"),
+    PAIEMENT_REJETE("Paiement rejeté");
 
     private final String libelle;
 

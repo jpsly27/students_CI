@@ -7,7 +7,10 @@ export type Permission =
   | "VALIDER_INSCRIPTIONS"
   | "MODIFIER_ETUDIANTS"
   | "GERER_BUREAU"
-  | "CONSULTER_JOURNAL";
+  | "CONSULTER_JOURNAL"
+  | "CONSULTER_COTISATIONS"
+  | "GERER_COTISATIONS"
+  | "VALIDER_PAIEMENTS";
 
 export interface CodeLibelle {
   code: string;
@@ -81,6 +84,10 @@ export interface ReferentielsAdmin {
   roles: { code: RoleBureau; libelle: string; permissions: Permission[] }[];
   statuts: CodeLibelle[];
   actions: CodeLibelle[];
+  moyens: CodeLibelle[];
+  typesCotisation: CodeLibelle[];
+  statutsSituation: CodeLibelle[];
+  statutsPaiement: CodeLibelle[];
 }
 
 export interface ResumeEtudiant {
@@ -138,4 +145,103 @@ export interface EntreeJournal {
   avant: Record<string, unknown> | null;
   apres: Record<string, unknown> | null;
   ip: string | null;
+}
+
+// ----- Cotisations (phase 2)
+
+export type StatutCotisation = "OUVERTE" | "CLOTUREE";
+export type StatutSituation = "SOLDE" | "EN_ATTENTE" | "PARTIEL" | "NON_PAYE";
+export type StatutPaiement = "DECLARE" | "VALIDE" | "REJETE";
+export type TypeMoyen = "WAVE" | "ORANGE_MONEY" | "FREE_MONEY" | "AUTRE";
+
+export interface Moyen {
+  type: TypeMoyen;
+  typeLibelle: string;
+  lien: string | null;
+  numero: string | null;
+  instructions: string | null;
+}
+
+export interface Cotisation {
+  id: string;
+  libelle: string;
+  description: string | null;
+  montant: number;
+  echeance: string;
+  type: "ANNUELLE" | "PONCTUELLE";
+  typeLibelle: string;
+  versementsMultiples: boolean;
+  etablissementId: string | null;
+  cible: string | null;
+  moyens: Moyen[];
+  statut: StatutCotisation;
+  statutLibelle: string;
+  creeLe: string;
+  clotureeLe: string | null;
+}
+
+export interface Totaux {
+  cibles: number;
+  attendu: number;
+  encaisse: number;
+  resteAPercevoir: number;
+  soldes: number;
+  partiels: number;
+  enAttente: number;
+  nonPayes: number;
+  paiementsEnAttente: number;
+  montantEnAttente: number;
+  tauxPaiement: number;
+}
+
+export interface FicheCotisation {
+  cotisation: Cotisation;
+  totaux: Totaux;
+}
+
+export interface Situation {
+  compteId: string;
+  matricule: string;
+  nom: string;
+  prenoms: string;
+  etablissement: string;
+  verse: number;
+  enAttente: number;
+  reste: number;
+  statut: StatutSituation;
+  statutLibelle: string;
+  dernierVersement: string | null;
+}
+
+export interface PaiementCotisation {
+  id: string;
+  cotisationId: string;
+  cotisationLibelle: string;
+  cotisationMontant: number;
+  etudiantId: string;
+  etudiantNom: string | null;
+  matricule: string | null;
+  montant: number;
+  moyen: TypeMoyen;
+  moyenLibelle: string;
+  numeroPayeur: string;
+  reference: string;
+  statut: StatutPaiement;
+  statutLibelle: string;
+  declareLe: string;
+  traiteLe: string | null;
+  traiteParNom: string | null;
+  motifRejet: string | null;
+  numeroRecu: string | null;
+}
+
+export interface MaCotisation {
+  cotisation: Cotisation;
+  verse: number;
+  enAttente: number;
+  reste: number;
+  disponible: number;
+  statut: StatutSituation;
+  statutLibelle: string;
+  paiements: PaiementCotisation[];
 }

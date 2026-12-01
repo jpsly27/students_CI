@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, KeyRound, LayoutDashboard, UsersRound, Landmark } from "lucide-react";
+import { BookOpen, KeyRound, LayoutDashboard, Landmark, ReceiptText, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { Espace, type EntreeNavigation } from "@/components/Espace";
 import { GardeSession } from "@/components/session";
@@ -10,8 +10,12 @@ function navigation(moi: Moi): EntreeNavigation[] {
   const entrees: EntreeNavigation[] = [
     { href: "/admin", libelle: "Accueil", icone: LayoutDashboard, exact: true },
     { href: "/admin/etudiants", libelle: "Étudiants", icone: UsersRound },
-    { href: "/admin/bureau", libelle: "Bureau", icone: Landmark },
   ];
+  if (moi.bureau?.permissions.includes("CONSULTER_COTISATIONS")) {
+    entrees.push({ href: "/admin/cotisations", libelle: "Cotisations", icone: Wallet });
+    entrees.push({ href: "/admin/paiements", libelle: "Paiements", icone: ReceiptText });
+  }
+  entrees.push({ href: "/admin/bureau", libelle: "Bureau", icone: Landmark });
   if (moi.bureau?.permissions.includes("CONSULTER_JOURNAL")) {
     entrees.push({ href: "/admin/journal", libelle: "Journal", icone: BookOpen });
   }

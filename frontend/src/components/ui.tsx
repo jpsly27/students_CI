@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleCheck, Clock, CircleX, Info as IconeInfo, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleCheck, CircleDashed, Clock, CircleX, Info as IconeInfo, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import type { StatutAdhesion } from "@/lib/types";
+import type { StatutAdhesion, StatutPaiement, StatutSituation } from "@/lib/types";
 
 /** Champ de formulaire : libellé toujours visible, aide ou erreur en dessous. */
 export function Champ({
@@ -110,6 +110,57 @@ export function Info({ libelle, children }: { libelle: string; children: ReactNo
     <div className="min-w-0">
       <dt className="text-[13px] font-semibold text-encre-douce">{libelle}</dt>
       <dd className="mt-0.5 break-words text-[15px] text-encre">{children}</dd>
+    </div>
+  );
+}
+
+const SITUATIONS: Record<StatutSituation, { classes: string; icone: LucideIcon }> = {
+  SOLDE: { classes: "bg-primaire-doux text-primaire", icone: CircleCheck },
+  EN_ATTENTE: { classes: "bg-orange-doux text-orange-encre", icone: Clock },
+  PARTIEL: { classes: "bg-surface-douce text-encre", icone: CircleDashed },
+  NON_PAYE: { classes: "bg-rouge-doux text-rouge", icone: CircleX },
+};
+
+/** Situation d'un membre sur une cotisation : soldé, en attente de validation, partiel, non payé. */
+export function BadgeSituation({ statut, libelle }: { statut: StatutSituation; libelle: string }) {
+  const { classes, icone: Icone } = SITUATIONS[statut];
+  return (
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${classes}`}>
+      <Icone className="size-3.5" aria-hidden />
+      {libelle}
+    </span>
+  );
+}
+
+const PAIEMENTS: Record<StatutPaiement, { classes: string; icone: LucideIcon }> = {
+  DECLARE: { classes: "bg-orange-doux text-orange-encre", icone: Clock },
+  VALIDE: { classes: "bg-primaire-doux text-primaire", icone: CircleCheck },
+  REJETE: { classes: "bg-rouge-doux text-rouge", icone: CircleX },
+};
+
+export function BadgePaiement({ statut, libelle }: { statut: StatutPaiement; libelle: string }) {
+  const { classes, icone: Icone } = PAIEMENTS[statut];
+  return (
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${classes}`}>
+      <Icone className="size-3.5" aria-hidden />
+      {libelle}
+    </span>
+  );
+}
+
+/** Barre de progression d'un montant : une couleur, extrémité arrondie, valeurs écrites à côté par l'appelant. */
+export function Progression({ valeur, total, libelle }: { valeur: number; total: number; libelle: string }) {
+  const part = total > 0 ? Math.min(100, (valeur / total) * 100) : 0;
+  return (
+    <div
+      className="h-2 rounded-r bg-surface-douce"
+      role="progressbar"
+      aria-label={libelle}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={valeur}
+    >
+      <div className="h-2 rounded-r bg-primaire" style={{ width: `${part}%` }} />
     </div>
   );
 }

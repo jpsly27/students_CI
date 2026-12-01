@@ -1,5 +1,7 @@
 package org.etudiantsci.domain.ports.driven;
 
+import org.etudiantsci.domain.models.cotisations.Cotisation;
+import org.etudiantsci.domain.models.cotisations.Paiement;
 import org.etudiantsci.domain.models.membres.Etudiant;
 import org.etudiantsci.domain.models.securite.Compte;
 
@@ -21,4 +23,9 @@ public interface NotificationsCompte {
     void adhesionValidee(Compte compte, Etudiant etudiant);
 
     void adhesionRefusee(Compte compte, Etudiant etudiant);
+
+    /** Paiement validé : numéro de reçu, montant et reste à payer. */
+    void paiementValide(Compte compte, Cotisation cotisation, Paiement paiement, long reste);
+
+    void paiementRejete(Compte compte, Cotisation cotisation, Paiement paiement);
 }

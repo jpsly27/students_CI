@@ -1,12 +1,13 @@
 "use client";
 
-import { House, KeyRound, UserRound } from "lucide-react";
+import { House, KeyRound, UserRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { Espace, type EntreeNavigation } from "@/components/Espace";
 import { GardeSession } from "@/components/session";
 
 const NAVIGATION: EntreeNavigation[] = [
   { href: "/espace", libelle: "Accueil", icone: House, exact: true },
+  { href: "/espace/cotisations", libelle: "Cotisations", icone: Wallet },
   { href: "/espace/profil", libelle: "Mon profil", icone: UserRound },
   { href: "/espace/securite", libelle: "Sécurité", icone: KeyRound },
 ];

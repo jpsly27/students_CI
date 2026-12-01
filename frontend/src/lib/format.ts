@@ -30,3 +30,9 @@ export function telephone(numero: string | null | undefined): string {
 export function pluriel(nombre: number, singulier: string, plurielForme = `${singulier}s`): string {
   return `${nombre.toLocaleString("fr-FR")} ${nombre > 1 ? plurielForme : singulier}`;
 }
+
+/** 10000 → « 10 000 FCFA ». */
+export function fcfa(montant: number | null | undefined): string {
+  if (montant === null || montant === undefined) return "—";
+  return `${montant.toLocaleString("fr-FR").replace(/ | /g, " ")} FCFA`;
+}

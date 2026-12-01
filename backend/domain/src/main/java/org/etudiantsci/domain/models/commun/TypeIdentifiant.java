@@ -11,7 +11,9 @@ public enum TypeIdentifiant {
     ETABLISSEMENT("ETA", true),
     JETON_REINITIALISATION("JET", false),
     CODE_CONNEXION("COD", false),
-    JOURNAL_AUDIT("JOU", false);
+    JOURNAL_AUDIT("JOU", false),
+    COTISATION("COT", true),
+    PAIEMENT("PAI", false);
 
     private final String prefixe;
     private final boolean nomme;

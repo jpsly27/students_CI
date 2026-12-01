@@ -108,12 +108,13 @@ export default function AccueilEspace() {
           ) : (
             <EtatAdhesion fiche={fiche} emailConfirme={moi.compte.emailConfirme} />
           )}
-          <section className="carte">
-            <h2 className="text-lg font-bold text-encre">Cotisations et annonces</h2>
+          <Link href="/espace/cotisations" className="carte block transition-colors hover:border-primaire">
+            <h2 className="text-lg font-bold text-encre">Mes cotisations</h2>
             <p className="mt-1 text-[15px] text-encre-douce">
-              Bientôt ici : les cotisations à payer par mobile money avec votre matricule, et les annonces du bureau.
+              Payez par mobile money, déclarez votre paiement et suivez vos reçus.
             </p>
-          </section>
+            <span className="mt-3 inline-block text-sm font-semibold text-primaire">Voir mes cotisations →</span>
+          </Link>
         </div>
         <section className="carte">
           <div className="flex items-center justify-between gap-3">

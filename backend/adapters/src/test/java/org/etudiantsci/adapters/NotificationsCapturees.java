@@ -51,6 +51,27 @@ public class NotificationsCapturees {
             envois.put("refus:" + compte.getEmail(), etudiant.getMotifRefus());
         }
 
+        @Override
+        public void paiementValide(Compte compte, org.etudiantsci.domain.models.cotisations.Cotisation cotisation,
+                                   org.etudiantsci.domain.models.cotisations.Paiement paiement, long reste) {
+            envois.put("recu:" + compte.getEmail(), paiement.getNumeroRecu() + "|reste=" + reste);
+        }
+
+        @Override
+        public void paiementRejete(Compte compte, org.etudiantsci.domain.models.cotisations.Cotisation cotisation,
+                                   org.etudiantsci.domain.models.cotisations.Paiement paiement) {
+            envois.put("paiementRejete:" + compte.getEmail(), paiement.getMotifRejet());
+        }
+
+        /** « REC-2026-00001|reste=5000 ». */
+        public String recuPour(String email) {
+            return envois.get("recu:" + email);
+        }
+
+        public String paiementRejetePour(String email) {
+            return envois.get("paiementRejete:" + email);
+        }
+
         public String reinitialisationPour(String email) {
             return envois.get("reinitialisation:" + email);
         }

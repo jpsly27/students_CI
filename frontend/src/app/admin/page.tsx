@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSession } from "@/components/session";
 import { EnTetePage, Message, Squelette } from "@/components/ui";
 import { date, pluriel } from "@/lib/format";
-import type { Page, Repartition, ResumeEtudiant, Synthese } from "@/lib/types";
+import { peut } from "@/lib/permissions";
+import type { Page, PaiementCotisation, Repartition, ResumeEtudiant, Synthese } from "@/lib/types";
 import { useDonnees } from "@/lib/useDonnees";
 
 function Tuile({ libelle, valeur, detail, lien }: { libelle: string; valeur: number; detail?: string; lien?: string }) {
@@ -56,6 +57,10 @@ export default function AccueilBureau() {
   const { moi } = useSession();
   const { donnees: synthese, erreur } = useDonnees<Synthese>("/admin/synthese");
   const { donnees: aValider } = useDonnees<Page<ResumeEtudiant>>("/admin/etudiants?aValider=true&taille=5");
+  const voitCotisations = peut(moi, "CONSULTER_COTISATIONS");
+  const { donnees: paiements } = useDonnees<Page<PaiementCotisation>>(
+    voitCotisations ? "/admin/paiements?statut=DECLARE&taille=1" : null,
+  );
 
   return (
     <>
@@ -65,8 +70,11 @@ export default function AccueilBureau() {
         !erreur && <Squelette lignes={4} />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-4 ${voitCotisations ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
             <Tuile libelle="Membres" valeur={synthese.membres} detail={`+${synthese.nouveauxDuMois} ce mois-ci`} lien="/admin/etudiants?statut=ACTIF" />
+            {voitCotisations && (
+              <Tuile libelle="Paiements à valider" valeur={paiements?.total ?? 0} detail="Déclarés par les membres" lien="/admin/paiements" />
+            )}
             <Tuile libelle="Adhésions à valider" valeur={synthese.aValider} detail="Adresse e-mail confirmée" lien="/admin/etudiants?aValider=true" />
             <Tuile libelle="Adresses à confirmer" valeur={synthese.aConfirmer} detail="Inscrits sans confirmation" />
             <Tuile libelle="Adhésions refusées" valeur={synthese.refuses} lien="/admin/etudiants?statut=REFUSE" />
