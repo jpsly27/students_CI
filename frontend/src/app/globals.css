@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Couleurs du drapeau ivoirien : vert (actions principales, bon contraste avec le blanc) et orange (accent).
+   Utilitaires générés : bg-primaire, text-encre, border-ligne, bg-orange-doux... */
+:root {
+  --fond: #f7f6f2;
+  --surface: #ffffff;
+  --surface-douce: #f1efe8;
+  --ligne: #e3e0d6;
+  --ligne-forte: #c9c4b5;
+  --encre: #1c211e;
+  --encre-douce: #5b625d;
+  --primaire: #0b6b45;
+  --primaire-survol: #095a3a;
+  --primaire-doux: #e3f1ea;
+  --orange: #e07800;
+  --orange-doux: #fdf0de;
+  --orange-encre: #8a4a00;
+  --rouge: #b42318;
+  --rouge-doux: #fdecea;
+  --focus: #e07800;
+  --font-sans: var(--font-manrope), "Segoe UI", system-ui, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --color-fond: var(--fond);
+  --color-surface: var(--surface);
+  --color-surface-douce: var(--surface-douce);
+  --color-ligne: var(--ligne);
+  --color-ligne-forte: var(--ligne-forte);
+  --color-encre: var(--encre);
+  --color-encre-douce: var(--encre-douce);
+  --color-primaire: var(--primaire);
+  --color-primaire-survol: var(--primaire-survol);
+  --color-primaire-doux: var(--primaire-doux);
+  --color-orange: var(--orange);
+  --color-orange-doux: var(--orange-doux);
+  --color-orange-encre: var(--orange-encre);
+  --color-rouge: var(--rouge);
+  --color-rouge-doux: var(--rouge-doux);
+}
+
+html {
+  background: var(--fond);
+  color: var(--encre);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .champ {
+    @apply w-full rounded-lg border border-ligne-forte bg-surface px-3 py-2.5 text-[15px] text-encre outline-none transition-colors placeholder:text-encre-douce/70 focus:border-primaire focus:ring-2 focus:ring-primaire/20 disabled:bg-surface-douce;
+  }
+  .champ[aria-invalid="true"] {
+    @apply border-rouge focus:ring-rouge/20;
+  }
+  /* Tailwind 4 n'applique pas une classe maison dans une autre : la base des boutons est répétée. */
+  .bouton-primaire,
+  .bouton-secondaire,
+  .bouton-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .bouton-primaire {
+    @apply bg-primaire text-white hover:bg-primaire-survol;
+  }
+  .bouton-secondaire {
+    @apply border border-ligne-forte bg-surface text-encre hover:bg-surface-douce;
+  }
+  .bouton-danger {
+    @apply border border-rouge/40 bg-surface text-rouge hover:bg-rouge-doux;
+  }
+  .carte {
+    @apply rounded-2xl border border-ligne bg-surface p-5 sm:p-6;
+  }
+  .lien {
+    @apply font-semibold text-primaire underline-offset-2 hover:underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

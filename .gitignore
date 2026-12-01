@@ -1,0 +1,16 @@
+# Backend (Maven)
+target/
+hs_err_pid*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets locaux
+.env
+.env.*
+
+# Système
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.1</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>org.etudiantsci</groupId>
+    <artifactId>etudiantsci</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>etudiantsci</name>
+    <description>Portail de l'association des étudiants ivoiriens au Sénégal</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <springdoc.version>3.1.1</springdoc.version>
+        <archunit.version>1.5.1</archunit.version>
+        <bouncycastle.version>1.86</bouncycastle.version>
+        <!-- spring-boot:run ne s'exécute que dans adapters (qui remet la valeur à false) -->
+        <spring-boot.run.skip>true</spring-boot.run.skip>
+    </properties>
+
+    <modules>
+        <module>domain</module>
+        <module>adapters</module>
+    </modules>
+</project>

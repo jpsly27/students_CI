@@ -1,0 +1,28 @@
+# Services locaux de développement : docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: etudiantsci
+      POSTGRES_USER: etudiantsci
+      POSTGRES_PASSWORD: etudiantsci
+    # 5435 côté machine : 5432 à 5434 sont pris par d'autres projets (mon-resto : 5434)
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etudiantsci -d etudiantsci"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Boîte de réception de test : les e-mails envoyés en local s'affichent sur http://localhost:8026
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "1026:1025"
+      - "8026:8025"
+
+volumes:
+  postgres-data:
