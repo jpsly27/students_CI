@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, CircleDashed, Clock, CircleX, Info as IconeInfo, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CalendarCheck, CalendarX, CircleCheck, CircleDashed, Clock, CircleX, Info as IconeInfo, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { StatutAdhesion, StatutPaiement, StatutSituation } from "@/lib/types";
 
@@ -117,6 +117,8 @@ export function Info({ libelle, children }: { libelle: string; children: ReactNo
 const SITUATIONS: Record<StatutSituation, { classes: string; icone: LucideIcon }> = {
   SOLDE: { classes: "bg-primaire-doux text-primaire", icone: CircleCheck },
   EN_ATTENTE: { classes: "bg-orange-doux text-orange-encre", icone: Clock },
+  A_JOUR: { classes: "bg-primaire-doux text-primaire", icone: CalendarCheck },
+  EN_RETARD: { classes: "bg-rouge-doux text-rouge", icone: CalendarX },
   PARTIEL: { classes: "bg-surface-douce text-encre", icone: CircleDashed },
   NON_PAYE: { classes: "bg-rouge-doux text-rouge", icone: CircleX },
 };

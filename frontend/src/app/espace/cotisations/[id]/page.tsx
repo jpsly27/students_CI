@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/components/session";
 import { BadgePaiement, BadgeSituation, Champ, EnTetePage, Info, Message, Progression, Squelette } from "@/components/ui";
 import { api, ErreurApi } from "@/lib/api";
-import { date, dateHeure, fcfa, telephone } from "@/lib/format";
+import { date, dateHeure, fcfa, periode, telephone } from "@/lib/format";
 import type { MaCotisation, Moyen } from "@/lib/types";
 import { useDonnees } from "@/lib/useDonnees";
 
@@ -66,12 +66,17 @@ function Payer({ m, apres }: { m: MaCotisation; apres: (maj: MaCotisation) => vo
   const c = m.cotisation;
   const [moyen, setMoyen] = useState(c.moyens[0]?.type ?? "");
   const [montant, setMontant] = useState(String(m.disponible));
+  // Cotisation mensuelle : on paie des mois entiers, par défaut ceux en retard (au moins un).
+  const moisMax = c.mensualite ? Math.floor(m.disponible / c.mensualite) : 0;
+  const [nbMois, setNbMois] = useState(
+    c.mensualite ? Math.min(moisMax, Math.max(1, Math.ceil(m.retard / c.mensualite))) : 0,
+  );
   const [numero, setNumero] = useState(moi.etudiant?.telephone ?? "");
   const [reference, setReference] = useState("");
   const [erreur, setErreur] = useState<ErreurApi | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const choisi = c.moyens.find((x) => x.type === moyen);
-  const montantNombre = Number(montant) || 0;
+  const montantNombre = c.mensualite ? nbMois * c.mensualite : c.versementsMultiples ? Number(montant) || 0 : m.disponible;
 
   async function declarer(e: FormEvent) {
     e.preventDefault();
@@ -80,7 +85,7 @@ function Payer({ m, apres }: { m: MaCotisation; apres: (maj: MaCotisation) => vo
     try {
       apres(
         await api<MaCotisation>(`/espace/cotisations/${c.id}/paiements`, "POST", {
-          montant: c.versementsMultiples ? montantNombre : m.disponible,
+          montant: montantNombre,
           moyen,
           numeroPayeur: numero,
           reference,
@@ -103,7 +108,21 @@ function Payer({ m, apres }: { m: MaCotisation; apres: (maj: MaCotisation) => vo
         </p>
       </div>
 
-      {c.versementsMultiples && (
+      {c.mensualite ? (
+        <Champ
+          libelle="Nombre de mois que vous payez"
+          erreur={erreur?.champ("montant")}
+          aide={`${fcfa(c.mensualite)} par mois, ${moisMax} mois au plus. Vous pouvez payer plusieurs mois en un seul transfert.`}
+        >
+          <select className="champ" value={nbMois} onChange={(e) => setNbMois(Number(e.target.value))}>
+            {Array.from({ length: moisMax }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                {i + 1} mois · {fcfa((i + 1) * c.mensualite!)}
+              </option>
+            ))}
+          </select>
+        </Champ>
+      ) : c.versementsMultiples && (
         <Champ libelle="Montant que vous versez (FCFA)" erreur={erreur?.champ("montant")} aide={`${fcfa(m.disponible)} au plus.`}>
           <input
             className="champ"
@@ -140,7 +159,7 @@ function Payer({ m, apres }: { m: MaCotisation; apres: (maj: MaCotisation) => vo
         {erreur?.champ("moyen") && <p className="text-[13px] font-semibold text-rouge">{erreur.champ("moyen")}</p>}
       </fieldset>
 
-      {choisi && <CommentPayer moyen={choisi} montant={c.versementsMultiples ? montantNombre : m.disponible} />}
+      {choisi && <CommentPayer moyen={choisi} montant={montantNombre} />}
 
       <div className="space-y-4 border-t border-ligne pt-5">
         <h3 className="text-[15px] font-bold text-encre">Après le paiement : déclarez-le</h3>
@@ -199,19 +218,42 @@ export default function DetailCotisation() {
       <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-5">
           <section className="carte space-y-4">
-            <dl className="grid grid-cols-2 gap-4">
-              <Info libelle="Montant">{fcfa(c.montant)}</Info>
-              <Info libelle="Échéance">{c.statut === "CLOTUREE" ? "Clôturée" : date(c.echeance)}</Info>
-              <Info libelle="Versé">{fcfa(m.verse)}</Info>
-              <Info libelle="Reste à payer">{fcfa(m.reste)}</Info>
-            </dl>
+            {c.mensualite && c.nombreMois ? (
+              <dl className="grid grid-cols-2 gap-4">
+                <Info libelle="Mensualité">{fcfa(c.mensualite)}</Info>
+                <Info libelle="Période">{periode(c.premierMois, c.nombreMois)}</Info>
+                <Info libelle="Mois payés">
+                  {Math.floor(m.verse / c.mensualite)} sur {c.nombreMois}
+                </Info>
+                <Info libelle="Retard">
+                  {m.retard > 0 ? (
+                    <span className="font-semibold text-rouge">
+                      {Math.ceil(m.retard / c.mensualite)} mois · {fcfa(m.retard)}
+                    </span>
+                  ) : (
+                    "Aucun"
+                  )}
+                </Info>
+              </dl>
+            ) : (
+              <dl className="grid grid-cols-2 gap-4">
+                <Info libelle="Montant">{fcfa(c.montant)}</Info>
+                <Info libelle="Échéance">{c.statut === "CLOTUREE" ? "Clôturée" : date(c.echeance)}</Info>
+                <Info libelle="Versé">{fcfa(m.verse)}</Info>
+                <Info libelle="Reste à payer">{fcfa(m.reste)}</Info>
+              </dl>
+            )}
             <Progression valeur={m.verse} total={c.montant} libelle="Part versée" />
             {m.enAttente > 0 && (
               <p className="text-[13px] text-orange-encre">{fcfa(m.enAttente)} en attente de validation par le trésorier.</p>
             )}
             {c.description && <p className="whitespace-pre-line text-[15px] text-encre-douce">{c.description}</p>}
             <p className="text-[13px] text-encre-douce">
-              {c.versementsMultiples ? "Paiement possible en plusieurs fois." : "Se paie en une seule fois."}
+              {c.mensualite
+                ? "Payez un ou plusieurs mois à la fois."
+                : c.versementsMultiples
+                  ? "Paiement possible en plusieurs tranches."
+                  : "Se paie en une seule fois."}
             </p>
           </section>
 

@@ -5,7 +5,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Matricule d'adhérent : {@code SIGLE-AA-NNNNN-C}, par exemple {@code AEIS-26-00427-K}.
+ * Matricule d'adhérent : {@code SIGLE-AA-NNNNN-C}, par exemple {@code AMIMED-26-00427-K}.
  * <ul>
  *     <li>SIGLE : sigle de l'association (configuration, 2 à 8 lettres) ;</li>
  *     <li>AA : année d'adhésion ;</li>
@@ -47,7 +47,7 @@ public final class Matricule {
     }
 
     /**
-     * Saisie libre (minuscules, espaces, tirets oubliés) remise en forme : « aeis 26 00427 k » → « AEIS-26-00427-K ».
+     * Saisie libre (minuscules, espaces, tirets oubliés) remise en forme : « amimed 26 00427 k » → « AMIMED-26-00427-K ».
      * Ne vérifie pas la lettre de contrôle (voir {@link #estValide}).
      */
     public static String normaliser(String saisie) {

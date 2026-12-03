@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "@/components/session";
 import { EnTetePage, Message, Pastille, Progression, Squelette } from "@/components/ui";
-import { date, fcfa, pluriel } from "@/lib/format";
+import { date, fcfa, periode, pluriel } from "@/lib/format";
 import { peut } from "@/lib/permissions";
 import type { FicheCotisation, StatutCotisation } from "@/lib/types";
 import { useDonnees } from "@/lib/useDonnees";
@@ -67,11 +67,18 @@ export default function Cotisations() {
                 <div className="min-w-0">
                   <h2 className="text-[17px] font-bold text-encre">{c.libelle}</h2>
                   <p className="mt-0.5 text-[13px] text-encre-douce">
-                    {fcfa(c.montant)} par membre · {c.cible} · échéance {date(c.echeance)}
+                    {c.mensualite
+                      ? `${fcfa(c.mensualite)} par mois, ${periode(c.premierMois, c.nombreMois)} · ${c.cible}`
+                      : `${fcfa(c.montant)} par membre · ${c.cible} · échéance ${date(c.echeance)}`}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {c.statut === "CLOTUREE" && <Pastille>Clôturée</Pastille>}
-                    {c.versementsMultiples && <Pastille>Plusieurs versements</Pastille>}
+                    {c.mensualite ? (
+                      <Pastille teinte="vert">Mensuelle</Pastille>
+                    ) : (
+                      c.versementsMultiples && <Pastille>Plusieurs tranches</Pastille>
+                    )}
+                    {c.mensualite && t.enRetard > 0 && <Pastille teinte="rouge">{t.enRetard} en retard</Pastille>}
                     {t.paiementsEnAttente > 0 && (
                       <Pastille teinte="orange">{pluriel(t.paiementsEnAttente, "paiement à valider", "paiements à valider")}</Pastille>
                     )}
@@ -82,11 +89,20 @@ export default function Cotisations() {
                     <span>
                       Encaissé <strong>{fcfa(t.encaisse)}</strong>
                     </span>
-                    <span className="text-encre-douce">sur {fcfa(t.attendu)}</span>
+                    <span className="text-encre-douce">
+                      sur {fcfa(c.mensualite ? t.attenduADate : t.attendu)}
+                      {c.mensualite ? " attendus à ce jour" : ""}
+                    </span>
                   </p>
-                  <Progression valeur={t.encaisse} total={t.attendu} libelle={`Encaissé sur ${c.libelle}`} />
+                  <Progression
+                    valeur={t.encaisse}
+                    total={c.mensualite ? t.attenduADate : t.attendu}
+                    libelle={`Encaissé sur ${c.libelle}`}
+                  />
                   <p className="text-[13px] text-encre-douce">
-                    {t.soldes} membres soldés sur {t.cibles} ({t.tauxPaiement} %)
+                    {c.mensualite
+                      ? `${t.aJour + t.soldes} membres à jour sur ${t.cibles}`
+                      : `${t.soldes} membres soldés sur ${t.cibles} (${t.tauxPaiement} %)`}
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-primaire">Voir le détail →</span>

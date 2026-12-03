@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +41,9 @@ public class CotisationRepoImpl implements CotisationRepo {
         e.setCreeLe(c.getCreeLe());
         e.setCreePar(c.getCreePar());
         e.setClotureeLe(c.getClotureeLe());
+        e.setMensualite(c.getMensualite());
+        e.setPremierMois(c.getPremierMois() == null ? null : c.getPremierMois().atDay(1));
+        e.setNombreMois(c.getNombreMois());
         return domaine(cotisationRepository.save(e));
     }
 
@@ -57,6 +61,7 @@ public class CotisationRepoImpl implements CotisationRepo {
     private Cotisation domaine(CotisationEntity e) {
         return new Cotisation(e.getId(), e.getLibelle(), e.getDescription(), e.getMontant(), e.getEcheance(), e.getType(),
                 e.isVersementsMultiples(), e.getEtablissementId(), json.readValue(e.getMoyens(), MOYENS), e.getStatut(),
-                e.getCreeLe(), e.getCreePar(), e.getClotureeLe());
+                e.getCreeLe(), e.getCreePar(), e.getClotureeLe(), e.getMensualite(),
+                e.getPremierMois() == null ? null : YearMonth.from(e.getPremierMois()), e.getNombreMois());
     }
 }

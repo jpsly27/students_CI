@@ -6,13 +6,18 @@ import java.util.Set;
 import static org.etudiantsci.domain.models.securite.Permission.*;
 
 /**
- * Rôle d'un compte au bureau de l'association, avec ses permissions. Proposition du cahier des charges, à ajuster
- * selon l'organigramme du bureau (question 6).
+ * Rôle d'un compte au bureau de l'association, avec ses permissions. Bureau annoncé par le président (03/12/2026) :
+ * président, vice-président, trésorière, trésorière adjointe ; secrétariat et membre restent disponibles.
  */
 public enum RoleBureau {
 
-    PRESIDENT("Président", EnumSet.allOf(Permission.class)),
-    TRESORIER("Trésorier", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS, GERER_COTISATIONS, VALIDER_PAIEMENTS)),
+    PRESIDENT("Président(e)", EnumSet.allOf(Permission.class)),
+    /** Remplace le président en tout, sauf la composition du bureau, qui reste au président. */
+    VICE_PRESIDENT("Vice-président(e)", EnumSet.complementOf(EnumSet.of(GERER_BUREAU))),
+    TRESORIER("Trésorier(ère)", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS, GERER_COTISATIONS, VALIDER_PAIEMENTS)),
+    /** Mêmes droits que le trésorier : deux personnes peuvent traiter la file des paiements. */
+    TRESORIER_ADJOINT("Trésorier(ère) adjoint(e)", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS,
+            GERER_COTISATIONS, VALIDER_PAIEMENTS)),
     SECRETARIAT("Secrétariat / communication", EnumSet.of(CONSULTER_ETUDIANTS, VALIDER_INSCRIPTIONS, MODIFIER_ETUDIANTS,
             CONSULTER_COTISATIONS)),
     MEMBRE("Membre du bureau", EnumSet.of(CONSULTER_ETUDIANTS, CONSULTER_COTISATIONS));

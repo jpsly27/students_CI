@@ -8,6 +8,7 @@ import org.etudiantsci.domain.models.cotisations.TypeCotisation;
 import org.etudiantsci.domain.models.cotisations.TypeMoyen;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 /**
@@ -36,11 +37,17 @@ public final class RequetesCotisations {
                              TypeCotisation type,
                              @Schema(description = "Paiement possible en plusieurs fois") Boolean versementsMultiples,
                              @Schema(description = "Vide : tous les membres") String etablissementId,
-                             List<Moyen> moyens) {
+                             List<Moyen> moyens,
+                             @Schema(example = "2000", description = "Cotisation MENSUELLE : FCFA par mois") Long mensualite,
+                             @Schema(type = "string", example = "2026-10", description = "Cotisation MENSUELLE : premier mois")
+                             YearMonth premierMois,
+                             @Schema(example = "10", description = "Cotisation MENSUELLE : nombre de mois (1 à 12)")
+                             Integer nombreMois) {
 
         public SaisieCotisation toSaisie() {
             return new SaisieCotisation(libelle, description, montant, echeance, type, versementsMultiples,
-                    etablissementId, moyens == null ? null : moyens.stream().map(m -> m == null ? null : m.toDomaine()).toList());
+                    etablissementId, moyens == null ? null : moyens.stream().map(m -> m == null ? null : m.toDomaine()).toList(),
+                    mensualite, premierMois, nombreMois);
         }
     }
 

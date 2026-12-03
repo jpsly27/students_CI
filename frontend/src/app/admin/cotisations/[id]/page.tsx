@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/components/session";
 import { BadgePaiement, BadgeSituation, EnTetePage, Message, Pastille, Progression, Squelette } from "@/components/ui";
 import { api, ErreurApi } from "@/lib/api";
-import { date, dateHeure, fcfa, telephone } from "@/lib/format";
+import { date, dateHeure, fcfa, periode, telephone } from "@/lib/format";
 import { peut } from "@/lib/permissions";
 import type { FicheCotisation, Page, PaiementCotisation, Situation, StatutSituation } from "@/lib/types";
 import { useDonnees } from "@/lib/useDonnees";
@@ -18,7 +18,7 @@ function Tuile({ libelle, valeur, detail, children }: { libelle: string; valeur:
   return (
     <div className="carte space-y-2">
       <p className="text-sm font-semibold text-encre-douce">{libelle}</p>
-      <p className="text-2xl font-extrabold tabular-nums text-encre">{valeur}</p>
+      <p className="whitespace-nowrap text-xl font-extrabold tabular-nums text-encre sm:text-2xl">{valeur}</p>
       {children}
       {detail && <p className="text-[13px] text-encre-douce">{detail}</p>}
     </div>
@@ -108,13 +108,23 @@ export default function FicheDetailCotisation() {
   const { cotisation: c, totaux: t } = fiche;
   const gerer = peut(moi, "GERER_COTISATIONS");
   const pages = membres ? Math.max(1, Math.ceil(membres.total / TAILLE)) : 1;
-  const filtres: { valeur: StatutSituation | ""; libelle: string; nombre: number }[] = [
-    { valeur: "", libelle: "Tous", nombre: t.cibles },
-    { valeur: "SOLDE", libelle: "Soldé", nombre: t.soldes },
-    { valeur: "PARTIEL", libelle: "Partiel", nombre: t.partiels },
-    { valeur: "EN_ATTENTE", libelle: "En attente de validation", nombre: t.enAttente },
-    { valeur: "NON_PAYE", libelle: "Non payé", nombre: t.nonPayes },
-  ];
+  const mensualite = c.mensualite ?? 0;
+  const filtres: { valeur: StatutSituation | ""; libelle: string; nombre: number }[] = mensualite
+    ? [
+        { valeur: "", libelle: "Tous", nombre: t.cibles },
+        { valeur: "EN_RETARD", libelle: "En retard", nombre: t.enRetard },
+        { valeur: "A_JOUR", libelle: "À jour", nombre: t.aJour },
+        { valeur: "EN_ATTENTE", libelle: "En attente de validation", nombre: t.enAttente },
+        { valeur: "SOLDE", libelle: "Soldé", nombre: t.soldes },
+      ]
+    : [
+        { valeur: "", libelle: "Tous", nombre: t.cibles },
+        { valeur: "SOLDE", libelle: "Soldé", nombre: t.soldes },
+        { valeur: "PARTIEL", libelle: "Partiel", nombre: t.partiels },
+        { valeur: "EN_ATTENTE", libelle: "En attente de validation", nombre: t.enAttente },
+        { valeur: "NON_PAYE", libelle: "Non payé", nombre: t.nonPayes },
+      ];
+  const moisDus = mensualite && t.cibles ? Math.round(t.attenduADate / t.cibles / mensualite) : 0;
 
   async function basculer() {
     setErreurAction(null);
@@ -142,8 +152,11 @@ export default function FicheDetailCotisation() {
           <span className="flex flex-wrap items-center gap-2">
             <Pastille teinte={c.statut === "OUVERTE" ? "vert" : "neutre"}>{c.statutLibelle}</Pastille>
             <span>
-              {fcfa(c.montant)} par membre · {c.cible} · échéance {date(c.echeance)}
-              {c.versementsMultiples ? " · plusieurs versements" : ""}
+              {mensualite
+                ? `${fcfa(mensualite)} par mois, ${periode(c.premierMois, c.nombreMois)} · ${c.cible}`
+                : `${fcfa(c.montant)} par membre · ${c.cible} · échéance ${date(c.echeance)}${
+                    c.versementsMultiples ? " · plusieurs tranches" : ""
+                  }`}
             </span>
           </span>
         }
@@ -167,20 +180,45 @@ export default function FicheDetailCotisation() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Tuile libelle="Attendu" valeur={fcfa(t.attendu)} detail={`${t.cibles} membres × ${fcfa(c.montant)}`} />
-        <Tuile
-          libelle="Encaissé"
-          valeur={fcfa(t.encaisse)}
-          detail={`${t.attendu > 0 ? Math.round((t.encaisse * 100) / t.attendu) : 0} % de l'attendu`}
-        >
-          <Progression valeur={t.encaisse} total={t.attendu} libelle="Encaissé sur l'attendu" />
-        </Tuile>
-        <Tuile libelle="Reste à percevoir" valeur={fcfa(t.resteAPercevoir)} />
-        <Tuile libelle="Membres soldés" valeur={`${t.soldes} / ${t.cibles}`} detail={`${t.tauxPaiement} % des membres`} />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        {mensualite ? (
+          <>
+            <Tuile
+              libelle="Attendu à ce jour"
+              valeur={fcfa(t.attenduADate)}
+              detail={`${moisDus} mois × ${t.cibles} membres · ${fcfa(t.attendu)} sur l'année`}
+            />
+            <Tuile
+              libelle="Encaissé"
+              valeur={fcfa(t.encaisse)}
+              detail={`${t.attenduADate > 0 ? Math.round((t.encaisse * 100) / t.attenduADate) : 0} % de l'attendu à ce jour`}
+            >
+              <Progression valeur={t.encaisse} total={t.attenduADate} libelle="Encaissé sur l'attendu à ce jour" />
+            </Tuile>
+            <Tuile libelle="Retard cumulé" valeur={fcfa(t.retardADate)} detail={`${t.enRetard} membres en retard`} />
+            <Tuile
+              libelle="Membres à jour"
+              valeur={`${t.aJour + t.soldes} / ${t.cibles}`}
+              detail={`${t.soldes} ont déjà payé toute l'année`}
+            />
+          </>
+        ) : (
+          <>
+            <Tuile libelle="Attendu" valeur={fcfa(t.attendu)} detail={`${t.cibles} membres × ${fcfa(c.montant)}`} />
+            <Tuile
+              libelle="Encaissé"
+              valeur={fcfa(t.encaisse)}
+              detail={`${t.attendu > 0 ? Math.round((t.encaisse * 100) / t.attendu) : 0} % de l'attendu`}
+            >
+              <Progression valeur={t.encaisse} total={t.attendu} libelle="Encaissé sur l'attendu" />
+            </Tuile>
+            <Tuile libelle="Reste à percevoir" valeur={fcfa(t.resteAPercevoir)} />
+            <Tuile libelle="Membres soldés" valeur={`${t.soldes} / ${t.cibles}`} detail={`${t.tauxPaiement} % des membres`} />
+          </>
+        )}
         <Link href={`/admin/paiements?cotisationId=${id}`} className="carte space-y-2 transition-colors hover:border-primaire">
           <p className="text-sm font-semibold text-encre-douce">À valider</p>
-          <p className="text-2xl font-extrabold tabular-nums text-encre">{t.paiementsEnAttente}</p>
+          <p className="whitespace-nowrap text-xl font-extrabold tabular-nums text-encre sm:text-2xl">{t.paiementsEnAttente}</p>
           <p className="text-[13px] text-encre-douce">{fcfa(t.montantEnAttente)} déclarés · Traiter →</p>
         </Link>
       </div>
@@ -230,8 +268,12 @@ export default function FicheDetailCotisation() {
                   <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Matricule</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Étudiant</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Versé</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Reste à payer</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">
+                      {mensualite ? "Mois payés" : "Versé"}
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">
+                      {mensualite ? "Retard" : "Reste à payer"}
+                    </th>
                     <th scope="col" className="px-4 py-3 font-semibold">Statut</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Dernier versement</th>
                   </tr>
@@ -250,8 +292,18 @@ export default function FicheDetailCotisation() {
                         </button>
                         <span className="block text-[13px] text-encre-douce">{s.etablissement}</span>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums">{fcfa(s.verse)}</td>
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums">{fcfa(s.reste)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        {mensualite ? `${Math.floor(s.verse / mensualite)} / ${c.nombreMois}` : fcfa(s.verse)}
+                      </td>
+                      <td
+                        className={`px-4 py-3 text-right font-semibold tabular-nums ${mensualite && s.retard > 0 ? "text-rouge" : ""}`}
+                      >
+                        {mensualite
+                          ? s.retard > 0
+                            ? `${Math.ceil(s.retard / mensualite)} mois`
+                            : "—"
+                          : fcfa(s.reste)}
+                      </td>
                       <td className="px-4 py-3">
                         <BadgeSituation statut={s.statut} libelle={s.statutLibelle} />
                       </td>

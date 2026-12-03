@@ -25,7 +25,20 @@ function Carte({ m }: { m: MaCotisation }) {
           </div>
           <BadgeSituation statut={m.statut} libelle={m.statutLibelle} />
         </div>
-        {m.verse > 0 && m.statut !== "SOLDE" ? (
+        {c.mensualite && c.nombreMois ? (
+          <div className="space-y-1.5">
+            <Progression valeur={m.verse} total={c.montant} libelle={`Mois payés sur ${c.libelle}`} />
+            <p className="flex justify-between text-[13px]">
+              <span>
+                <strong>{Math.floor(m.verse / c.mensualite)} mois payés</strong> sur {c.nombreMois}
+              </span>
+              <span className="text-encre-douce">{fcfa(c.mensualite)} / mois</span>
+            </p>
+            {m.retard > 0 && (
+              <p className="text-[13px] font-semibold text-rouge">En retard de {Math.ceil(m.retard / c.mensualite)} mois</p>
+            )}
+          </div>
+        ) : m.verse > 0 && m.statut !== "SOLDE" ? (
           <div className="space-y-1.5">
             <Progression valeur={m.verse} total={c.montant} libelle={`Versé sur ${c.libelle}`} />
             <p className="flex justify-between text-[13px]">
@@ -93,7 +106,11 @@ export default function MesCotisations() {
         <div className="carte text-center text-[15px] text-encre-douce">Aucune cotisation à payer pour le moment.</div>
       ) : (
         <div className="space-y-6">
-          <Groupe titre="À payer" liste={liste.filter((m) => m.statut === "NON_PAYE" || m.statut === "PARTIEL")} />
+          <Groupe
+            titre="À payer"
+            liste={liste.filter((m) => m.statut === "NON_PAYE" || m.statut === "PARTIEL" || m.statut === "EN_RETARD")}
+          />
+          <Groupe titre="À jour" liste={liste.filter((m) => m.statut === "A_JOUR")} />
           <Groupe titre="En attente de validation" liste={liste.filter((m) => m.statut === "EN_ATTENTE")} />
           <Groupe titre="Payées" liste={liste.filter((m) => m.statut === "SOLDE")} />
         </div>

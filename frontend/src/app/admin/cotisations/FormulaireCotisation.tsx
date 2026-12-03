@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Champ, Message, Squelette } from "@/components/ui";
 import { api, ErreurApi } from "@/lib/api";
+import { fcfa, periode } from "@/lib/format";
 import type { Cotisation, FicheCotisation, ReferentielsAdmin, ReferentielsPublics, TypeMoyen } from "@/lib/types";
 import { useDonnees } from "@/lib/useDonnees";
 
@@ -27,9 +28,12 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
     description: cotisation?.description ?? "",
     montant: cotisation ? String(cotisation.montant) : "",
     echeance: cotisation?.echeance ?? "",
-    type: cotisation?.type ?? "ANNUELLE",
+    type: cotisation?.type ?? "MENSUELLE",
     versementsMultiples: cotisation?.versementsMultiples ?? false,
     etablissementId: cotisation?.etablissementId ?? "",
+    mensualite: cotisation?.mensualite ? String(cotisation.mensualite) : "",
+    premierMois: cotisation?.premierMois ?? "",
+    nombreMois: String(cotisation?.nombreMois ?? 10),
   });
   const [moyens, setMoyens] = useState<LigneMoyen[]>(
     cotisation?.moyens.map((m) => ({ type: m.type, lien: m.lien ?? "", numero: m.numero ?? "", instructions: m.instructions ?? "" })) ?? [
@@ -41,6 +45,8 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
 
   if (!refAdmin || !refPublic) return <Squelette lignes={6} />;
   const e = (champ: string) => erreur?.champ(champ);
+  const mensuelle = v.type === "MENSUELLE";
+  const totalMensuel = (Number(v.mensualite) || 0) * (Number(v.nombreMois) || 0);
 
   function changerMoyen(i: number, champ: keyof LigneMoyen, valeur: string) {
     setMoyens(moyens.map((m, j) => (j === i ? { ...m, [champ]: valeur } : m)));
@@ -52,9 +58,12 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
     setErreur(null);
     const corps = {
       ...v,
-      montant: v.montant ? Number(v.montant) : null,
-      echeance: v.echeance || null,
+      montant: !mensuelle && v.montant ? Number(v.montant) : null,
+      echeance: (!mensuelle && v.echeance) || null,
       etablissementId: v.etablissementId || null,
+      mensualite: mensuelle && v.mensualite ? Number(v.mensualite) : null,
+      premierMois: (mensuelle && v.premierMois) || null,
+      nombreMois: mensuelle ? Number(v.nombreMois) : null,
       moyens: moyens.map((m) => ({
         type: m.type,
         lien: m.lien || null,
@@ -80,7 +89,7 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
       {erreur && <Message type="erreur">{erreur.message}</Message>}
       {engagee && (
         <Message type="attente">
-          Des paiements ont déjà été déclarés : le montant, la cible, le type et les versements multiples ne peuvent plus changer.
+          Des paiements ont déjà été déclarés : le montant, les mois, la cible, le type et les versements multiples ne peuvent plus changer.
         </Message>
       )}
 
@@ -90,7 +99,7 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
             className="champ"
             value={v.libelle}
             onChange={(ev) => setV({ ...v, libelle: ev.target.value })}
-            placeholder="Cotisation annuelle 2026-2027"
+            placeholder="Cotisations mensuelles 2026-2027"
             aria-invalid={!!e("libelle")}
           />
         </Champ>
@@ -102,31 +111,12 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
             placeholder="À quoi sert cette cotisation (votée en assemblée générale…)"
           />
         </Champ>
-        <Champ libelle="Montant par membre (FCFA)" erreur={e("montant")}>
-          <input
-            className="champ"
-            inputMode="numeric"
-            value={v.montant}
-            disabled={engagee}
-            onChange={(ev) => setV({ ...v, montant: ev.target.value.replace(/\D/g, "") })}
-            aria-invalid={!!e("montant")}
-          />
-        </Champ>
-        <Champ libelle="Échéance" erreur={e("echeance")}>
-          <input
-            className="champ"
-            type="date"
-            value={v.echeance}
-            onChange={(ev) => setV({ ...v, echeance: ev.target.value })}
-            aria-invalid={!!e("echeance")}
-          />
-        </Champ>
         <Champ libelle="Type" erreur={e("type")}>
           <select
             className="champ"
             value={v.type}
             disabled={engagee}
-            onChange={(ev) => setV({ ...v, type: ev.target.value as "ANNUELLE" | "PONCTUELLE" })}
+            onChange={(ev) => setV({ ...v, type: ev.target.value as Cotisation["type"] })}
           >
             {refAdmin.typesCotisation.map((t) => (
               <option key={t.code} value={t.code}>
@@ -150,21 +140,94 @@ export function FormulaireCotisation({ cotisation, engagee = false }: { cotisati
             ))}
           </select>
         </Champ>
-        <label className="flex items-start gap-3 text-[15px] sm:col-span-2">
-          <input
-            type="checkbox"
-            className="mt-1 size-5 shrink-0 accent-[var(--primaire)]"
-            checked={v.versementsMultiples}
-            disabled={engagee}
-            onChange={(ev) => setV({ ...v, versementsMultiples: ev.target.checked })}
-          />
-          <span>
-            <strong>Paiement en plusieurs versements</strong>
-            <span className="block text-[13px] text-encre-douce">
-              Sinon, chaque membre paie le montant complet en une fois.
-            </span>
-          </span>
-        </label>
+        {mensuelle ? (
+          <>
+            <Champ libelle="Mensualité (FCFA)" erreur={e("mensualite")}>
+              <input
+                className="champ"
+                inputMode="numeric"
+                value={v.mensualite}
+                disabled={engagee}
+                onChange={(ev) => setV({ ...v, mensualite: ev.target.value.replace(/\D/g, "") })}
+                aria-invalid={!!e("mensualite")}
+              />
+            </Champ>
+            <div className="grid grid-cols-2 gap-4">
+              <Champ libelle="Premier mois" erreur={e("premierMois")}>
+                <input
+                  className="champ"
+                  type="month"
+                  value={v.premierMois}
+                  disabled={engagee}
+                  onChange={(ev) => setV({ ...v, premierMois: ev.target.value })}
+                  aria-invalid={!!e("premierMois")}
+                />
+              </Champ>
+              <Champ libelle="Nombre de mois" erreur={e("nombreMois")}>
+                <select
+                  className="champ"
+                  value={v.nombreMois}
+                  disabled={engagee}
+                  onChange={(ev) => setV({ ...v, nombreMois: ev.target.value })}
+                >
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <option key={i + 1} value={String(i + 1)}>
+                      {i + 1}
+                    </option>
+                  ))}
+                </select>
+              </Champ>
+            </div>
+            <p className="rounded-xl bg-surface-douce px-4 py-3 text-sm text-encre sm:col-span-2">
+              {totalMensuel > 0 && v.premierMois ? (
+                <>
+                  {v.nombreMois} mois × {fcfa(Number(v.mensualite))} = <strong>{fcfa(totalMensuel)}</strong> par membre,{" "}
+                  {periode(v.premierMois, Number(v.nombreMois))}. Chaque membre paie un ou plusieurs mois à la fois ; il est
+                  « en retard » dès qu&apos;un mois commencé n&apos;est pas payé.
+                </>
+              ) : (
+                "Indiquez la mensualité et le premier mois : le total et la période s'affichent ici."
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <Champ libelle="Montant par membre (FCFA)" erreur={e("montant")}>
+              <input
+                className="champ"
+                inputMode="numeric"
+                value={v.montant}
+                disabled={engagee}
+                onChange={(ev) => setV({ ...v, montant: ev.target.value.replace(/\D/g, "") })}
+                aria-invalid={!!e("montant")}
+              />
+            </Champ>
+            <Champ libelle="Échéance" erreur={e("echeance")}>
+              <input
+                className="champ"
+                type="date"
+                value={v.echeance}
+                onChange={(ev) => setV({ ...v, echeance: ev.target.value })}
+                aria-invalid={!!e("echeance")}
+              />
+            </Champ>
+            <label className="flex items-start gap-3 text-[15px] sm:col-span-2">
+              <input
+                type="checkbox"
+                className="mt-1 size-5 shrink-0 accent-[var(--primaire)]"
+                checked={v.versementsMultiples}
+                disabled={engagee}
+                onChange={(ev) => setV({ ...v, versementsMultiples: ev.target.checked })}
+              />
+              <span>
+                <strong>Paiement en plusieurs tranches</strong>
+                <span className="block text-[13px] text-encre-douce">
+                  Pour les grands événements. Sinon, chaque membre paie le montant complet en une fois.
+                </span>
+              </span>
+            </label>
+          </>
+        )}
       </section>
 
       <section className="carte space-y-4">

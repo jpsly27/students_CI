@@ -64,7 +64,7 @@ public final class RequetesEtudiants {
     }
 
     public record NouveauMembreBureau(
-            @Schema(example = "AEIS-26-00427-K", description = "Adresse e-mail ou matricule") String identifiant,
+            @Schema(example = "AMIMED-26-00427-K", description = "Adresse e-mail ou matricule") String identifiant,
             RoleBureau role) {
     }
 

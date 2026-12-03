@@ -44,4 +44,9 @@ public class CotisationEntity {
     private Instant creeLe;
     private String creePar;
     private Instant clotureeLe;
+    /** Cotisation mensuelle seulement. */
+    private Long mensualite;
+    /** Premier jour du premier mois (cotisation mensuelle). */
+    private LocalDate premierMois;
+    private Integer nombreMois;
 }

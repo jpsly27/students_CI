@@ -116,7 +116,7 @@ public class CotisationsService implements GestionCotisationsPort {
     public Page<Suivi.SituationMembre> situations(ContexteBureau bureau, String cotisationId,
                                                   Suivi.FiltreSituations filtre, Pagination pagination) {
         bureau.exiger(Permission.CONSULTER_COTISATIONS);
-        return suivi.situations(cotisation(cotisationId), filtre, pagination);
+        return suivi.situations(cotisation(cotisationId), aujourdhui(), filtre, pagination);
     }
 
     @Override
@@ -135,7 +135,7 @@ public class CotisationsService implements GestionCotisationsPort {
     }
 
     private Suivi.FicheCotisation fiche(Cotisation cotisation) {
-        return new Suivi.FicheCotisation(cotisation, cible(cotisation), suivi.totaux(cotisation));
+        return new Suivi.FicheCotisation(cotisation, cible(cotisation), suivi.totaux(cotisation, aujourdhui()));
     }
 
     private String cible(Cotisation cotisation) {
@@ -155,6 +155,8 @@ public class CotisationsService implements GestionCotisationsPort {
 
     private static Map<String, Object> resume(Cotisation c) {
         return Valeurs.de("libelle", c.getLibelle(), "montant", c.getMontant(), "echeance", c.getEcheance().toString(),
+                "type", c.getType().name(), "mensualite", c.getMensualite(),
+                "premierMois", c.getPremierMois() == null ? null : c.getPremierMois().toString(), "nombreMois", c.getNombreMois(),
                 "cible", c.getEtablissementId() == null ? "TOUS" : c.getEtablissementId(),
                 "versementsMultiples", c.isVersementsMultiples(),
                 "moyens", c.getMoyens().stream().map(m -> m.type().name()).toList());

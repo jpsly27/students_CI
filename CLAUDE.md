@@ -37,11 +37,11 @@ money sans agrégateur (déclaration + validation du trésorier), annonces, dash
 ## Règles métier du socle (phase 1)
 
 - Un compte par personne (`Compte`) ; fiche d'adhérent `Etudiant` (même id) ; un membre du bureau est un compte avec
-  `role_bureau` (PRESIDENT, TRESORIER, SECRETARIAT, MEMBRE → permissions dans `RoleBureau`). Un compte
+  `role_bureau` (PRESIDENT, VICE_PRESIDENT, TRESORIER, TRESORIER_ADJOINT, SECRETARIAT, MEMBRE → permissions dans `RoleBureau` ; le vice-président a tout sauf GERER_BUREAU, l'adjoint a les droits du trésorier). Un compte
   d'administration peut exister sans fiche (amorçage `ADMIN_EMAIL`).
 - Matricule `SIGLE-AA-NNNNN-C` (`Matricule`) : séquence PostgreSQL `matricule_seq`, lettre de contrôle (pondération
   1..7, modulo 23), attribué une seule fois à la validation de l'adhésion, jamais modifié (déclencheur SQL). Le sigle
-  vient de `app.association.sigle` (provisoire `AEIS`) : ne plus le changer une fois des matricules attribués.
+  vient de `app.association.sigle` (`AMIMED`, confirmé par le président) : ne plus le changer une fois des matricules attribués.
 - `app.adhesion.validation-bureau` (défaut true) : le bureau valide chaque adhésion ; false = matricule dès l'adresse
   e-mail confirmée. Pas de validation ni de rôle au bureau sans adresse confirmée.
 - Connexion par e-mail OU matricule. Verrouillage progressif par identifiant + IP (5 échecs → 15 min). Bureau :
@@ -71,3 +71,13 @@ money sans agrégateur (déclaration + validation du trésorier), annonces, dash
 - Phase par phase (planning du cahier des charges), validation du président avant la suivante.
 - Les questions ouvertes du cahier ne se tranchent pas seul : appliquer le réglage provisoire et le signaler.
 - Chaque fonctionnalité vient avec ses tests (règles métier, permissions, API).
+
+## Réponses du président (03/12/2026)
+
+- Sigle **AMIMED** (préfixe des matricules) ; nom de domaine pas encore choisi ; nom complet derrière le sigle à confirmer.
+- Matricule attribué **après validation** par le bureau (`app.adhesion.validation-bureau=true`).
+- Bureau : président, vice-président, trésorière, trésorière adjointe.
+- Cotisations **mensuelles**, et paiement en plusieurs tranches possible pour les grands événements (cotisations
+  ponctuelles avec `versementsMultiples`).
+- Environ 300 étudiants (l'offre gratuite de Brevo plafonne à 300 e-mails par jour : à surveiller pour les relances).
+- Questions 3 (compte Wave Business au nom de l'association) et 4 (liste de membres existante) : réponses à confirmer.

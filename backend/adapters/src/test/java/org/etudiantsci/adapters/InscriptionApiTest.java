@@ -14,7 +14,7 @@ class InscriptionApiTest extends TestIntegration {
         ClientApi.Reponse reponse = client().get("/api/v1/public/referentiels");
 
         assertThat(reponse.statut()).isEqualTo(200);
-        assertThat((String) reponse.json("$.association.sigle")).isEqualTo("AEIS");
+        assertThat((String) reponse.json("$.association.sigle")).isEqualTo("AMIMED");
         assertThat((Boolean) reponse.json("$.association.validationBureau")).isTrue();
         assertThat((List<String>) reponse.json("$.etablissements[*].id")).contains("ETA-UCAD", "ETA-UGB");
         assertThat((List<String>) reponse.json("$.niveaux[*].libelle")).contains("Licence 1", "Master 2");

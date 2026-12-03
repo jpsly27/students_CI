@@ -36,3 +36,19 @@ export function fcfa(montant: number | null | undefined): string {
   if (montant === null || montant === undefined) return "—";
   return `${montant.toLocaleString("fr-FR").replace(/ | /g, " ")} FCFA`;
 }
+
+/** « 2026-10 » → « octobre 2026 ». */
+export function mois(anneeMois: string | null | undefined): string {
+  if (!anneeMois) return "—";
+  return new Date(`${anneeMois}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** « 2026-10 » + 10 mois → « d'octobre 2026 à juillet 2027 ». */
+export function periode(premierMois: string | null, nombreMois: number | null): string {
+  if (!premierMois || !nombreMois) return "";
+  const [annee, m] = premierMois.split("-").map(Number);
+  const fin = new Date(Date.UTC(annee, m - 1 + nombreMois - 1, 15));
+  const debut = mois(premierMois);
+  const finTexte = fin.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+  return `${/^[aeiouyh]/i.test(debut) ? "d'" : "de "}${debut} à ${finTexte}`;
+}

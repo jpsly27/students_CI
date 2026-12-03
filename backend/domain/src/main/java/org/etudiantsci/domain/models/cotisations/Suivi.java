@@ -14,13 +14,18 @@ public final class Suivi {
     /**
      * Totaux d'une cotisation sur ses membres ciblés.
      *
-     * @param attendu          montant × membres ciblés
-     * @param encaisse         somme des paiements validés
-     * @param resteAPercevoir  attendu − encaissé (jamais négatif)
+     * @param attendu            montant × membres ciblés
+     * @param encaisse           somme des paiements validés
+     * @param resteAPercevoir    somme des restes à payer des membres ciblés
      * @param paiementsEnAttente nombre de paiements déclarés non traités, pour montantEnAttente FCFA
+     * @param aJour              cotisation mensuelle : membres qui ont payé tous les mois commencés
+     * @param enRetard           cotisation mensuelle : membres en retard d'au moins un mois
+     * @param attenduADate       ce que les membres ciblés devaient avoir payé à ce jour (= attendu hors mensuelle)
+     * @param retardADate        somme des retards à ce jour
      */
     public record Totaux(long cibles, long attendu, long encaisse, long resteAPercevoir, long soldes, long partiels,
-                         long enAttente, long nonPayes, long paiementsEnAttente, long montantEnAttente) {
+                         long enAttente, long nonPayes, long paiementsEnAttente, long montantEnAttente, long aJour,
+                         long enRetard, long attenduADate, long retardADate) {
 
         /** Membres soldés / membres ciblés, en pourcentage entier. */
         public int tauxPaiement() {
@@ -28,10 +33,10 @@ public final class Suivi {
         }
     }
 
-    /** Ligne de la liste des membres d'une cotisation. */
+    /** Ligne de la liste des membres d'une cotisation. retard : dû à ce jour non encore validé. */
     public record SituationMembre(String compteId, String matricule, String nom, String prenoms, String etablissement,
                                   long verse, long enAttente, long reste, StatutSituation statut,
-                                  Instant dernierVersement) {
+                                  Instant dernierVersement, long retard) {
     }
 
     public record FiltreSituations(String recherche, StatutSituation statut) {
@@ -49,8 +54,13 @@ public final class Suivi {
     public record FiltrePaiements(StatutPaiement statut, String cotisationId, String recherche) {
     }
 
-    /** Une cotisation vue par un membre : sa situation et ses paiements, du plus récent au plus ancien. */
+    /**
+     * Une cotisation vue par un membre : sa situation et ses paiements, du plus récent au plus ancien.
+     *
+     * @param duADate ce qu'il devait avoir payé à ce jour (mois commencés pour une mensuelle, sinon tout)
+     * @param retard  dû à ce jour non encore validé
+     */
     public record MaCotisation(Cotisation cotisation, Cumul cumul, long reste, long disponible,
-                               StatutSituation statut, List<Paiement> paiements) {
+                               StatutSituation statut, List<Paiement> paiements, long duADate, long retard) {
     }
 }

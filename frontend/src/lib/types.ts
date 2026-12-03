@@ -1,7 +1,7 @@
 // Formes des réponses de l'API (voir backend : adapters/responses/Reponses.java).
 
 export type StatutAdhesion = "EN_ATTENTE" | "ACTIF" | "REFUSE";
-export type RoleBureau = "PRESIDENT" | "TRESORIER" | "SECRETARIAT" | "MEMBRE";
+export type RoleBureau = "PRESIDENT" | "VICE_PRESIDENT" | "TRESORIER" | "TRESORIER_ADJOINT" | "SECRETARIAT" | "MEMBRE";
 export type Permission =
   | "CONSULTER_ETUDIANTS"
   | "VALIDER_INSCRIPTIONS"
@@ -150,7 +150,7 @@ export interface EntreeJournal {
 // ----- Cotisations (phase 2)
 
 export type StatutCotisation = "OUVERTE" | "CLOTUREE";
-export type StatutSituation = "SOLDE" | "EN_ATTENTE" | "PARTIEL" | "NON_PAYE";
+export type StatutSituation = "SOLDE" | "EN_ATTENTE" | "A_JOUR" | "EN_RETARD" | "PARTIEL" | "NON_PAYE";
 export type StatutPaiement = "DECLARE" | "VALIDE" | "REJETE";
 export type TypeMoyen = "WAVE" | "ORANGE_MONEY" | "FREE_MONEY" | "AUTRE";
 
@@ -168,7 +168,7 @@ export interface Cotisation {
   description: string | null;
   montant: number;
   echeance: string;
-  type: "ANNUELLE" | "PONCTUELLE";
+  type: "ANNUELLE" | "MENSUELLE" | "PONCTUELLE";
   typeLibelle: string;
   versementsMultiples: boolean;
   etablissementId: string | null;
@@ -178,6 +178,11 @@ export interface Cotisation {
   statutLibelle: string;
   creeLe: string;
   clotureeLe: string | null;
+  /** Cotisation mensuelle seulement. */
+  mensualite: number | null;
+  /** « 2026-10 » */
+  premierMois: string | null;
+  nombreMois: number | null;
 }
 
 export interface Totaux {
@@ -192,6 +197,10 @@ export interface Totaux {
   paiementsEnAttente: number;
   montantEnAttente: number;
   tauxPaiement: number;
+  aJour: number;
+  enRetard: number;
+  attenduADate: number;
+  retardADate: number;
 }
 
 export interface FicheCotisation {
@@ -211,6 +220,8 @@ export interface Situation {
   statut: StatutSituation;
   statutLibelle: string;
   dernierVersement: string | null;
+  /** Dû à ce jour non encore validé. */
+  retard: number;
 }
 
 export interface PaiementCotisation {
@@ -244,4 +255,7 @@ export interface MaCotisation {
   statut: StatutSituation;
   statutLibelle: string;
   paiements: PaiementCotisation[];
+  /** Ce qui devait être payé à ce jour (mois commencés pour une mensuelle). */
+  duADate: number;
+  retard: number;
 }

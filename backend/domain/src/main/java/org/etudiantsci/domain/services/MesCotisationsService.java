@@ -28,6 +28,8 @@ import org.etudiantsci.domain.ports.driven.PaiementRepo;
 import org.etudiantsci.domain.ports.driver.MesCotisationsPort;
 
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -121,8 +123,10 @@ public class MesCotisationsService implements MesCotisationsPort {
         Cumul cumul = paiementRepo.cumul(cotisation.getId(), etudiant.getCompteId());
         List<Paiement> paiements = paiementRepo.paiementsDe(cotisation.getId(), etudiant.getCompteId()).stream()
                 .map(Suivi.PaiementDetaille::paiement).toList();
+        LocalDate aujourdhui = LocalDate.ofInstant(horloge.instant(), ZoneOffset.UTC);
         return new Suivi.MaCotisation(cotisation, cumul, cumul.reste(cotisation),
-                cotisation.isOuverte() ? cumul.disponible(cotisation) : 0, cumul.statut(cotisation), paiements);
+                cotisation.isOuverte() ? cumul.disponible(cotisation) : 0, cumul.statut(cotisation, aujourdhui), paiements,
+                cotisation.duA(aujourdhui), cumul.retard(cotisation, aujourdhui));
     }
 
     private Etudiant etudiant(ContexteEtudiant contexte) {

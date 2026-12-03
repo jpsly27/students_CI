@@ -22,7 +22,7 @@ class AdministrationApiTest extends TestIntegration {
         assertThat(reponse.statut()).as(reponse.toString()).isEqualTo(200);
         String matricule = reponse.json("$.matricule");
         assertThat(Matricule.estValide(matricule)).as(matricule).isTrue();
-        assertThat(matricule).startsWith("AEIS-");
+        assertThat(matricule).startsWith("AMIMED-");
         assertThat((String) reponse.json("$.statut")).isEqualTo("ACTIF");
         assertThat(notifications.matriculePour(inscrit.email())).isEqualTo(matricule);
 

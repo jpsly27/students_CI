@@ -38,7 +38,7 @@ class AuthentificationApiTest extends TestIntegration {
         assertThat(cinquieme.code()).isEqualTo("COMPTE_VERROUILLE");
 
         ClientApi.Reponse inconnu = client.post("/api/v1/auth/login",
-                Map.of("identifiant", "AEIS-26-99999-Z", "motDePasse", MOT_DE_PASSE));
+                Map.of("identifiant", "AMIMED-26-99999-Z", "motDePasse", MOT_DE_PASSE));
         assertThat(inconnu.statut()).as("même réponse qu'un mauvais mot de passe").isEqualTo(401);
     }
 
